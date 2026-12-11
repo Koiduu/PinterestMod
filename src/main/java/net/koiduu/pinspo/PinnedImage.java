@@ -22,6 +22,8 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -181,33 +183,63 @@ public final class PinnedImage {
             return null;
         }
 
-        byte[] bytes = null;
+        // Tried in order until one downloads and decodes. Some originals are WebP (which neither stb_image nor
+        // ImageIO can read) or larger than MAX_BYTES; Pinterest serves a JPEG of the same pin at fixed widths.
+        List<String> candidates = new ArrayList<>();
         // Only Pinterest URLs encode their size in the path, so only they can be upgraded.
-        String originals = PinSpoConfig.get().preferOriginalResolution && imageUrl.contains("pinimg.com")
-                ? toOriginalsUrl(imageUrl)
-                : null;
-        if (originals != null) {
-            bytes = fetch(originals);
+        boolean pinimg = imageUrl.contains("pinimg.com");
+        if (pinimg && PinSpoConfig.get().preferOriginalResolution) {
+            String originals = toOriginalsUrl(imageUrl);
+            if (originals != null) {
+                candidates.add(originals);
+            }
         }
-        if (bytes == null) {
-            bytes = fetch(imageUrl);
-        }
-        if (bytes == null) {
-            return null;
+        candidates.add(imageUrl);
+        if (pinimg) {
+            for (String width : new String[]{"1200x", "736x", "564x"}) {
+                String sized = toSizedJpegUrl(imageUrl, width);
+                if (sized != null) {
+                    candidates.add(sized);
+                }
+            }
         }
 
-        try {
-            Files.createDirectories(CACHE_DIR);
-            Files.write(cacheFile, bytes);
-        } catch (IOException e) {
-            PinSpoClient.LOGGER.warn("Could not cache pinned image", e);
+        for (String candidate : candidates.stream().distinct().toList()) {
+            byte[] bytes = fetch(candidate);
+            if (bytes == null) {
+                continue;
+            }
+            NativeImage image;
+            try {
+                image = ImageDecoder.decode(bytes);
+            } catch (IOException e) {
+                PinSpoClient.LOGGER.warn("Could not decode image {}, trying a smaller version", candidate, e);
+                continue;
+            }
+            try {
+                Files.createDirectories(CACHE_DIR);
+                Files.write(cacheFile, bytes);
+            } catch (IOException e) {
+                PinSpoClient.LOGGER.warn("Could not cache pinned image", e);
+            }
+            return image;
         }
-        try {
-            return ImageDecoder.decode(bytes);
-        } catch (IOException e) {
-            PinSpoClient.LOGGER.warn("Could not decode image {}", imageUrl, e);
+        return null;
+    }
+
+    /** The same pin as a JPEG at a fixed width, which Pinterest serves for every pin whatever its original format. */
+    @Nullable
+    private static String toSizedJpegUrl(String url, String width) {
+        int dot = url.lastIndexOf('.');
+        if (dot < url.lastIndexOf('/')) {
             return null;
         }
+        String path = url.substring(0, dot);
+        Matcher matcher = SIZE_FOLDER.matcher(path);
+        String sized = matcher.find()
+                ? matcher.replaceFirst("/" + width + "/")
+                : path.replace("/originals/", "/" + width + "/");
+        return sized.equals(path) ? null : sized + ".jpg";
     }
 
     /**
