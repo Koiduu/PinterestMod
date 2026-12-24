@@ -2,7 +2,6 @@ package net.koiduu.pinspo;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,8 +17,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -28,6 +29,7 @@ import java.util.concurrent.CompletableFuture;
 public final class ThumbnailCache {
 
     private static final Map<String, Thumbnail> TEXTURES = new HashMap<>();
+    private static final List<PinTexture> OWNED = new ArrayList<>();
     private static final Set<String> IN_FLIGHT = new HashSet<>();
     private static final Set<String> FAILED = new HashSet<>();
     private static final Path CACHE_DIR =
@@ -61,11 +63,8 @@ public final class ThumbnailCache {
                     }
                     Identifier id = Identifier.fromNamespaceAndPath(
                             PinSpoClient.MOD_ID, "thumbnail/" + hash(url));
-                    int width = image.getWidth();
-                    int height = image.getHeight();
-                    Minecraft.getInstance().getTextureManager()
-                            .register(id, new DynamicTexture(() -> "PinSpo thumbnail", image));
-                    TEXTURES.put(url, new Thumbnail(id, width, height));
+                    OWNED.add(new PinTexture(id, "PinSpo thumbnail", image));
+                    TEXTURES.put(url, new Thumbnail(id, image.getWidth(), image.getHeight()));
                 }));
         return null;
     }
@@ -124,8 +123,8 @@ public final class ThumbnailCache {
 
     /** Releases every thumbnail texture; called when the browse screen closes. */
     public static void clear() {
-        Minecraft client = Minecraft.getInstance();
-        TEXTURES.values().forEach(thumbnail -> client.getTextureManager().release(thumbnail.texture()));
+        OWNED.forEach(PinTexture::close);
+        OWNED.clear();
         TEXTURES.clear();
         FAILED.clear();
     }

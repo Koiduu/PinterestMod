@@ -5,11 +5,10 @@ import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -322,7 +321,7 @@ public final class WallPhotos {
 
     // --- drawing -------------------------------------------------------------------------------------
 
-    public static void render(LevelRenderContext context) {
+    public static void render(LevelSubmitContext context) {
         String world = worldKey();
         Photo own = mine();
         if (own != null) {
@@ -335,7 +334,7 @@ public final class WallPhotos {
         }
     }
 
-    private static void draw(LevelRenderContext context, Photo photo) {
+    private static void draw(LevelSubmitContext context, Photo photo) {
         Texture texture = texture(photo.url);
         if (texture == null) {
             return;
@@ -374,7 +373,7 @@ public final class WallPhotos {
      * are already lost in that fog. Weather and biome fog are left out on purpose: rain or a server's
      * custom fog can bring them within a few blocks, which pulled photos in front of the build itself.
      */
-    private static double visibleRange(LevelRenderContext context) {
+    private static double visibleRange(LevelSubmitContext context) {
         FogData fog = context.levelState().cameraRenderState.fogData;
         if (fog == null) {
             return Double.MAX_VALUE;
@@ -451,7 +450,7 @@ public final class WallPhotos {
     private static void upload(String url, NativeImage image) {
         Identifier id = Identifier.fromNamespaceAndPath(PinSpoClient.MOD_ID,
                 "wall/" + Integer.toHexString(url.hashCode()));
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "PinSpo wall photo", image));
+        new PinTexture(id, "PinSpo wall photo", image);
         TEXTURES.put(url, new Texture(id, Math.max(1, image.getWidth()), Math.max(1, image.getHeight())));
     }
 

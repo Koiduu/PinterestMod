@@ -36,13 +36,15 @@ public class CameraLayoutScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.fill(0, 0, width, height, 0x30000000);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        super.extractRenderState(guiGraphics);
         List<CameraPoints.Point> points = CameraPoints.visibleHere();
         Component hint = points.isEmpty()
                 ? Component.translatable("screen.pinspo.camera_layout_empty", PinSpoClient.CAMERA_KEY.getTranslatedKeyMessage())
@@ -99,7 +101,7 @@ public class CameraLayoutScreen extends Screen {
                 }
                 return true;
             }
-            if (event.button() == 1) {
+            if (event.isRightMouse()) {
                 point.fov = 0.0F;
                 CameraPoints.save();
                 return true;

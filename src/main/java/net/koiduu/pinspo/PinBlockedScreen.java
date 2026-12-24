@@ -48,8 +48,8 @@ public class PinBlockedScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
         int x = (width - WIDGET_WIDTH) / 2;
         int y = Math.max(40, height / 2 - Math.min(blocked.size(), MAX_SHOWN) * 11 - 20);
         guiGraphics.centeredText(font, title, width / 2, Math.max(20, y - 20), PinTheme.TEXT);

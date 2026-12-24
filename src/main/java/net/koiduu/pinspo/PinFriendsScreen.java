@@ -5,7 +5,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -281,11 +281,13 @@ public class PinFriendsScreen extends PinTabScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         PinTheme.panel(guiGraphics, MARGIN - 4, listTop - 4, SIDEBAR_WIDTH + 8, listBottom - listTop + 8);
         PinTheme.panel(guiGraphics, chatLeft - 4, listTop - 4, width - MARGIN - chatLeft + 8,
                 listBottom - listTop + 8);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         renderFriends(guiGraphics, mouseX, mouseY);
         renderConversation(guiGraphics, mouseX, mouseY);
@@ -407,7 +409,7 @@ public class PinFriendsScreen extends PinTabScreen {
         }
         ThumbnailCache.Thumbnail thumbnail = ThumbnailCache.get(message.pin().thumbnailUrl());
         if (thumbnail != null) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, thumbnail.texture(), x + 2, y + 2, 0.0F, 0.0F,
+            guiGraphics.blit(GuiPipeline.TEXTURED, thumbnail.texture(), x + 2, y + 2, 0.0F, 0.0F,
                     PIN_THUMB, PIN_THUMB, thumbnail.width(), thumbnail.height(),
                     thumbnail.width(), thumbnail.height(), 0xFFFFFFFF);
         }

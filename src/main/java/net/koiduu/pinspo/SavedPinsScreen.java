@@ -3,7 +3,7 @@ package net.koiduu.pinspo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -123,10 +123,12 @@ public class SavedPinsScreen extends PinTabScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         renderPanel(guiGraphics, sidebarLeft - 4, sidebarTop - 4,
                 sidebarLeft + SIDEBAR_WIDTH + 4, sidebarBottom + 4);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         renderSidebar(guiGraphics, mouseX, mouseY);
         grid.render(guiGraphics, font, mouseX, mouseY);
 
@@ -177,7 +179,7 @@ public class SavedPinsScreen extends PinTabScreen {
         if (cover == null) {
             return;
         }
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, cover.texture(), x, y, 0.0F, 0.0F,
+        guiGraphics.blit(GuiPipeline.TEXTURED, cover.texture(), x, y, 0.0F, 0.0F,
                 COVER_SIZE, COVER_SIZE, cover.width(), cover.height(), cover.width(), cover.height(),
                 0xFFFFFFFF);
     }

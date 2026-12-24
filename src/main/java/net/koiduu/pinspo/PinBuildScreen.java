@@ -123,12 +123,12 @@ public class PinBuildScreen extends PinTabScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         int bottom = height - FOOTER_HEIGHT - 6;
         renderPanel(guiGraphics, MARGIN, CONTENT_TOP, leftX + columnWidth + 8, colourTop - 8);
         renderPanel(guiGraphics, MARGIN, colourTop - 4, leftX + columnWidth + 8, bottom);
         renderPanel(guiGraphics, rightX - 8, CONTENT_TOP, width - MARGIN, bottom);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         WallPhotos.Photo photo = WallPhotos.mine();
         PinTheme.sectionHeader(guiGraphics, font, Component.translatable("screen.pinspo.section.wall"), leftX, top);

@@ -1,9 +1,8 @@
 package net.koiduu.pinspo.mixin;
 
 import net.minecraft.client.Camera;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -35,9 +34,12 @@ public interface CameraAccessor {
     @Invoker("setupPerspective")
     void pinspo$setupPerspective(float near, float far, float fov, float width, float height);
 
-    @Invoker("createProjectionMatrixForCulling")
-    Matrix4f pinspo$cullProjection();
-
     @Invoker("prepareCullFrustum")
-    void pinspo$prepareCullFrustum(Matrix4fc viewRotation, Matrix4f projection, Vec3 position);
+    void pinspo$prepareCullFrustum();
+
+    @Invoker("calculateFogType")
+    FogType pinspo$calculateFogType();
+
+    @Accessor("fogType")
+    void pinspo$setFogType(FogType fogType);
 }

@@ -3,7 +3,7 @@ package net.koiduu.pinspo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -190,11 +190,11 @@ public class PinActionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         extractTransparentBackground(guiGraphics);
         int x = (width - PANEL_WIDTH) / 2;
         PinTheme.panel(guiGraphics, x - 10, panelTop, PANEL_WIDTH + 20, panelHeight);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         guiGraphics.text(font, title, x, panelTop + 6, PinTheme.ACCENT, false);
         renderPreview(guiGraphics, x, panelTop + 18);
@@ -223,7 +223,7 @@ public class PinActionScreen extends Screen {
             int drawWidth = Math.max(1, Math.round(thumbnail.width() * fit));
             int drawHeight = Math.max(1, Math.round(thumbnail.height() * fit));
             guiGraphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     thumbnail.texture(),
                     x + (PREVIEW - drawWidth) / 2,
                     y + (PREVIEW - drawHeight) / 2,

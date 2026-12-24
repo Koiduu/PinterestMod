@@ -2,7 +2,7 @@ package net.koiduu.pinspo;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -114,7 +114,7 @@ public class PinGrid {
         int drawWidth = Math.max(1, Math.round(thumbnail.width() * fit));
         int drawHeight = Math.max(1, Math.round(thumbnail.height() * fit));
         guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 thumbnail.texture(),
                 x + (cellWidth - drawWidth) / 2,
                 y + (imageHeight - drawHeight) / 2,
