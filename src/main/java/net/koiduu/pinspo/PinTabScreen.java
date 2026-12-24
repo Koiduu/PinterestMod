@@ -3,7 +3,7 @@ package net.koiduu.pinspo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -82,8 +82,8 @@ public abstract class PinTabScreen extends Screen {
      * top of the tab buttons, which is what made them look dimmed.
      */
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         guiGraphics.fill(0, 0, width, TAB_HEIGHT + 12, PinTheme.BAR);
         guiGraphics.fill(0, TAB_HEIGHT + 12, width, TAB_HEIGHT + 13, PinTheme.BORDER);
         guiGraphics.fill(0, height - FOOTER_HEIGHT, width, height - FOOTER_HEIGHT + 1, PinTheme.BORDER);
@@ -91,10 +91,12 @@ public abstract class PinTabScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        super.extractRenderState(guiGraphics);
         boolean overLogo = overLogo(mouseX, mouseY);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LOGO, MARGIN, 7, 0.0F, 0.0F,
+        guiGraphics.blit(GuiPipeline.TEXTURED, LOGO, MARGIN, 7, 0.0F, 0.0F,
                 LOGO_SIZE, LOGO_SIZE, 64, 64, 64, 64);
         guiGraphics.text(font, Component.literal("PinSpo"), MARGIN + LOGO_SIZE + 3, 12,
                 overLogo ? PinTheme.ACCENT : PinTheme.TEXT, false);

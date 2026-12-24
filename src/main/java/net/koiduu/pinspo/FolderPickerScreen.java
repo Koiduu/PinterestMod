@@ -77,8 +77,8 @@ public class FolderPickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
         guiGraphics.centeredText(font, title, width / 2, Math.max(20, height / 2 - 80), 0xFFFFFFFF);
     }
 

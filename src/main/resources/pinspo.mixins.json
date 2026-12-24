@@ -10,9 +10,7 @@
     "LevelExtractorAccessor",
     "SectionOcclusionGraphMixin",
     "LevelRendererMixin",
-    "SectionUpdateTrackerMixin",
-    "SkyRendererAccessor",
-    "SkyRendererMixin"
+    "SectionUpdateTrackerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -4,8 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -30,7 +29,7 @@ public class ColourPickScreen extends PinTabScreen {
     private static final int MATCHES = 6;
 
     @Nullable
-    private DynamicTexture texture;
+    private PinTexture texture;
     private int imageWidth;
     private int imageHeight;
     private boolean loading;
@@ -101,8 +100,7 @@ public class ColourPickScreen extends PinTabScreen {
 
     private void show(NativeImage image) {
         release();
-        texture = new DynamicTexture(() -> "PinSpo colour picker", image);
-        minecraft.getTextureManager().register(TEXTURE_ID, texture);
+        texture = new PinTexture(TEXTURE_ID, "PinSpo colour picker", image);
         imageWidth = image.getWidth();
         imageHeight = image.getHeight();
         pickX = imageWidth / 2;
@@ -186,7 +184,9 @@ public class ColourPickScreen extends PinTabScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         layoutImage();
         if (!locked && overImage(mouseX, mouseY)) {
             pickAt(mouseX, mouseY);
@@ -194,14 +194,14 @@ public class ColourPickScreen extends PinTabScreen {
         int sideX = width - MARGIN - SIDE_WIDTH;
         int bottom = height - FOOTER_HEIGHT - 6;
         renderPanel(guiGraphics, sideX - 6, CONTENT_TOP - 4, width - MARGIN + 4, bottom);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         if (texture == null) {
             Component message = loading ? Component.translatable("screen.pinspo.colour_loading")
                     : Component.translatable("screen.pinspo.colour_empty");
             guiGraphics.centeredText(font, message, boxX + boxWidth / 2, boxY + boxHeight / 2 - 4, COLOR_MUTED);
         } else {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_ID, boxX, boxY, 0.0F, 0.0F,
+            guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE_ID, boxX, boxY, 0.0F, 0.0F,
                     boxWidth, boxHeight, boxWidth, boxHeight);
             int markX = boxX + (int) ((pickX + 0.5F) * boxWidth / imageWidth);
             int markY = boxY + (int) ((pickY + 0.5F) * boxHeight / imageHeight);
@@ -278,7 +278,7 @@ public class ColourPickScreen extends PinTabScreen {
 
     private void release() {
         if (texture != null) {
-            minecraft.getTextureManager().release(TEXTURE_ID);
+            texture.close();
             texture = null;
         }
     }

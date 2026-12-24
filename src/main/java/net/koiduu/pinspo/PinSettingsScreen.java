@@ -195,7 +195,7 @@ public class PinSettingsScreen extends PinTabScreen {
             AbstractWidget option = options.get(i);
             int y = unscrolledY.get(i) - scroll;
             option.setY(y);
-            option.visible = y >= contentTop && y + option.getHeight() <= contentBottom;
+            option.setVisible(y >= contentTop && y + option.getHeight() <= contentBottom);
         }
     }
 
@@ -266,11 +266,11 @@ public class PinSettingsScreen extends PinTabScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         int bottom = height - FOOTER_HEIGHT - 6;
         renderPanel(guiGraphics, MARGIN, CONTENT_TOP, leftX + columnWidth + 8, bottom);
         renderPanel(guiGraphics, rightX - 8, CONTENT_TOP, width - MARGIN, bottom);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         PinTheme.sectionHeader(guiGraphics, font,
                 Component.translatable("screen.pinspo.section.overlay"), leftX, columnTop);

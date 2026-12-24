@@ -17,7 +17,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 import java.util.IdentityHashMap;
@@ -118,7 +117,7 @@ public final class CameraRenderer {
             // Detached, so the player's own body shows up in the view like any other entity.
             cameraAccess.pinspo$setDetached(true);
             setFov(cameraAccess, viewFov);
-            refreshFrustum(camera, cameraAccess);
+            refreshView(cameraAccess);
             rendererAccess.pinspo$extractCamera(deltaTracker, partialTick);
             extractorAccess.pinspo$setPrevCamRotX(Double.NaN);
             client.levelExtractor.extract(deltaTracker, camera, partialTick);
@@ -161,7 +160,7 @@ public final class CameraRenderer {
             cameraAccess.pinspo$setRotation(yRot, xRot);
             cameraAccess.pinspo$setDetached(detached);
             setFov(cameraAccess, fov);
-            refreshFrustum(camera, cameraAccess);
+            refreshView(cameraAccess);
             try {
                 rendererAccess.pinspo$extractCamera(deltaTracker, partialTick);
                 updateGlobals(gameRenderer, rendererAccess,
@@ -194,9 +193,10 @@ public final class CameraRenderer {
                 client.getWindow().getWidth(), client.getWindow().getHeight());
     }
 
-    private static void refreshFrustum(Camera camera, CameraAccessor access) {
-        access.pinspo$prepareCullFrustum(camera.getViewRotationMatrix(new Matrix4f()),
-                access.pinspo$cullProjection(), camera.position());
+    /** What the game works out from the camera once per frame, redone after moving it. */
+    private static void refreshView(CameraAccessor access) {
+        access.pinspo$prepareCullFrustum();
+        access.pinspo$setFogType(access.pinspo$calculateFogType());
     }
 
     private static TextureTarget target(CameraPoints.Point point, int width, int height) {

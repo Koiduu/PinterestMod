@@ -5,8 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -56,9 +55,9 @@ public final class PinnedImage {
     @Nullable
     private static HttpClient httpClient;
     @Nullable
-    private static DynamicTexture texture;
+    private static PinTexture texture;
     @Nullable
-    private static DynamicTexture blurTexture;
+    private static PinTexture blurTexture;
     private static int imageWidth;
     private static int imageHeight;
     private static boolean downloading;
@@ -391,13 +390,11 @@ public final class PinnedImage {
         clear();
         NativeImage blurred = blur(image);
         if (blurred != null) {
-            blurTexture = new DynamicTexture(() -> "PinSpo pinned image blur", blurred);
-            Minecraft.getInstance().getTextureManager().register(BLUR_ID, blurTexture);
+            blurTexture = new PinTexture(BLUR_ID, "PinSpo pinned image blur", blurred);
         }
-        texture = new DynamicTexture(() -> "PinSpo pinned image", image);
+        texture = new PinTexture(TEXTURE_ID, "PinSpo pinned image", image);
         imageWidth = image.getWidth();
         imageHeight = image.getHeight();
-        Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, texture);
     }
 
     /** Removes the overlay and forgets the pin, but keeps the cached bytes on disk. */
@@ -410,12 +407,10 @@ public final class PinnedImage {
 
     public static void clear() {
         if (texture != null) {
-            Minecraft.getInstance().getTextureManager().release(TEXTURE_ID);
             texture.close();
             texture = null;
         }
         if (blurTexture != null) {
-            Minecraft.getInstance().getTextureManager().release(BLUR_ID);
             blurTexture.close();
             blurTexture = null;
         }
@@ -508,7 +503,7 @@ public final class PinnedImage {
         renderBackdrop(guiGraphics, config, x, y, width, height, alpha);
         renderCredit(guiGraphics, config, x, y + height, width, alpha);
         guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TEXTURE_ID,
                 x,
                 y,
@@ -532,7 +527,7 @@ public final class PinnedImage {
         int blurWidth = width + margin * 2;
         int blurHeight = height + margin * 2;
         guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 BLUR_ID,
                 x - margin,
                 y - margin,

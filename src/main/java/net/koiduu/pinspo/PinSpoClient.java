@@ -54,12 +54,12 @@ public class PinSpoClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(WALL_KEY);
         KeyMappingHelper.registerKeyMapping(CAMERA_KEY);
 
-        LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(WallPhotos::render);
+        LevelRenderEvents.COLLECT_SUBMITS.register(WallPhotos::render);
 
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.MISC_OVERLAYS,
                 Identifier.fromNamespaceAndPath(MOD_ID, "pinned_image"),
-                (guiGraphics, deltaTracker) -> {
+                guiGraphics -> {
                     CameraPoints.render(guiGraphics);
                     PinnedImage.render(guiGraphics);
                     PinNotifications.render(guiGraphics, guiGraphics.guiWidth());

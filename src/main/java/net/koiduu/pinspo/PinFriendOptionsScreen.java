@@ -84,8 +84,8 @@ public class PinFriendOptionsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
         guiGraphics.centeredText(font, title, width / 2, Math.max(20, height / 2 - 74), PinTheme.TEXT);
         guiGraphics.centeredText(font, Component.translatable("screen.pinspo.friend_options"),
                 width / 2, Math.max(32, height / 2 - 64), PinTheme.TEXT_MUTED);

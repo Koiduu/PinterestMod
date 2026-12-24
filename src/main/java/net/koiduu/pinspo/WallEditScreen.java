@@ -136,14 +136,14 @@ public class WallEditScreen extends Screen {
 
     /** No blur or dimming: the point of this screen is seeing the photo on the build. */
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         PinTheme.panel(guiGraphics, 8, 8, PANEL_WIDTH, height - 16);
         PinTheme.sectionHeader(guiGraphics, font, title, 14, 16);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         int textWidth = PANEL_WIDTH - 12;
         int doneTop = height - 30;
         int y = hintTop;
